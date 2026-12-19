@@ -456,3 +456,46 @@ input {
 .panel-brand .brand-logo {
   align-self: flex-start;
 }
+
+/* "Continue anyway" on mobile: show the app, stacked in one column. */
+@media (max-width: 820px) {
+  html.mobile-ok .mobile-block {
+    display: none;
+  }
+
+  html.mobile-ok .app-root {
+    display: block;
+  }
+
+  html.mobile-ok .login-shell {
+    padding: 16px;
+  }
+
+  html.mobile-ok .window {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  html.mobile-ok .panel-brand {
+    gap: 20px;
+    padding: 24px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  html.mobile-ok .brand-copy h1 {
+    font-size: 26px;
+  }
+
+  html.mobile-ok .preview {
+    display: none;
+  }
+
+  html.mobile-ok .panel-form {
+    padding: 32px 24px;
+  }
+
+  html.mobile-ok .home-window {
+    padding: 24px;
+  }
+}

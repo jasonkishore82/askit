@@ -1,5 +1,5 @@
 import "./globals.css";
-import Brand from "@/components/Brand";
+import MobileGate from "@/components/MobileGate";
 
 export const metadata = {
   title: "askit",
@@ -10,10 +10,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <div className="mobile-block">
-          <Brand height={40} />
-          <p>askit isn&apos;t supported on mobile yet. Please open it on a computer.</p>
-        </div>
+        <MobileGate />
         <div className="app-root">{children}</div>
       </body>
     </html>
