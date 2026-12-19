@@ -112,3 +112,9 @@
     border-bottom: 1px solid var(--border);
   }
 }
+
+@media (hover: none) {
+  .itemDelete {
+    display: inline-grid;
+  }
+}

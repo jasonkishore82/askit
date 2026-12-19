@@ -149,3 +149,24 @@
   text-overflow: ellipsis;
   font-size: 14px;
 }
+
+/* Touch screens have no hover, so row actions stay visible. */
+@media (hover: none) {
+  .projectActions {
+    display: flex;
+  }
+}
+
+@media (max-width: 820px) {
+  .sidebar {
+    height: auto;
+    gap: 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .projectList {
+    max-height: 180px;
+    overflow-y: auto;
+  }
+}

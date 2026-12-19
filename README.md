@@ -25,6 +25,19 @@ Then open http://localhost:3000.
 These are hardcoded in `lib/demoAuth.js` and end up in the browser bundle,
 so replace them with real authentication before deploying anywhere.
 
+## Pages
+
+| Page | Path |
+| --- | --- |
+| Sign in | `/` |
+| Knowledge base and assistant | `/workspace/` |
+| Chats | `/workspace/chats/` |
+| Settings | `/workspace/settings/` |
+
+The UI runs without a backend: projects, documents and chats are stored in the
+browser. See `docs/ARCHITECTURE.md` for the data layer and `docs/PHASES.md`
+for the backend wiring order.
+
 ## Environment
 
 Copy `.env.example` to `.env.local` and fill in your OpenRouter values.
