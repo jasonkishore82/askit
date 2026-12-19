@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Brand from "@/components/Brand";
 import { endSession, getSession } from "@/lib/demoAuth";
 
 export default function HomePage() {
@@ -28,9 +29,7 @@ export default function HomePage() {
           <span className="dot red" />
         </div>
         <div className="home-body">
-          <div className="brand">
-            <span className="brand-mark">a</span>askit
-          </div>
+          <Brand height={40} />
           <h1>Hi {session.name}, you&apos;re signed in.</h1>
           <p>The knowledge base and chat will live here.</p>
           <button

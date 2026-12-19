@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Brand from "@/components/Brand";
 import { checkLogin, getSession, startSession } from "@/lib/demoAuth";
 import {
   ArrowIcon,
@@ -60,9 +61,7 @@ export default function LoginPage() {
             <span className="dot red" />
           </div>
 
-          <div className="brand">
-            <span className="brand-mark">a</span>askit
-          </div>
+          <Brand height={34} />
 
           <div className="brand-copy">
             <h1>Ask your documents anything.</h1>

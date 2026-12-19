@@ -445,3 +445,9 @@ input {
     line-height: 1.6;
   }
 }
+
+.brand-logo {
+  display: block;
+  width: auto;
+  user-select: none;
+}
