@@ -10,12 +10,6 @@ const base = {
   "aria-hidden": true,
 };
 
-export const UserIcon = (p) => (
-  <svg {...base} {...p}>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-  </svg>
-);
 
 export const AtIcon = (p) => (
   <svg {...base} {...p}>
@@ -47,19 +41,7 @@ export const EyeOffIcon = (p) => (
   </svg>
 );
 
-export const MicIcon = (p) => (
-  <svg {...base} {...p}>
-    <rect x="9" y="3" width="6" height="11" rx="3" />
-    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-  </svg>
-);
 
-export const FileIcon = (p) => (
-  <svg {...base} {...p}>
-    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-    <path d="M14 3v5h5" />
-  </svg>
-);
 
 export const ArrowIcon = (p) => (
   <svg {...base} {...p}>

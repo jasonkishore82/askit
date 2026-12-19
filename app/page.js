@@ -2,18 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Brand from "@/components/Brand";
 import { checkLogin, getSession, startSession } from "@/lib/demoAuth";
-import {
-  ArrowIcon,
-  AtIcon,
-  EyeIcon,
-  EyeOffIcon,
-  FileIcon,
-  LockIcon,
-  MicIcon,
-  UserIcon,
-} from "@/components/Icons";
+import { ArrowIcon, AtIcon, EyeIcon, EyeOffIcon, LockIcon } from "@/components/Icons";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 function Field({ id, label, icon: Icon, children }) {
   return (
@@ -29,7 +21,6 @@ function Field({ id, label, icon: Icon, children }) {
 
 export default function LoginPage() {
   const router = useRouter();
-  const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -41,78 +32,30 @@ export default function LoginPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!checkLogin({ name, username, password })) {
-      setError("Those details don't match. Check your name, username and password.");
+    if (!checkLogin({ username, password })) {
+      setError("Wrong username or password.");
       return;
     }
     setError("");
-    startSession(name);
+    startSession(username);
     router.push("/home/");
   }
 
   return (
     <main className="login-shell">
       <div className="window">
-        {/* Left column: brand and preview */}
+        {/* Left column: app icon */}
         <section className="panel-brand">
-          <div className="window-dots">
-            <span className="dot green" />
-            <span className="dot amber" />
-            <span className="dot red" />
-          </div>
-
-          <Brand height={34} />
-
-          <div className="brand-copy">
-            <h1>Ask your documents anything.</h1>
-            <p>Upload your files and get answers grounded in what they actually say.</p>
-          </div>
-
-          <div className="preview" aria-hidden="true">
-            <div className="preview-head">
-              <span className="preview-avatar">
-                <MicIcon width={16} height={16} />
-              </span>
-              <div>
-                <div className="preview-title">AI Assistant</div>
-                <div className="preview-status">
-                  <span className="status-dot" /> RAG Active
-                </div>
-              </div>
-            </div>
-            <div className="bubble bubble-ai">
-              Hi! I&apos;ve indexed <span className="link">Product_Specs.pdf</span>. Ask me anything about it.
-            </div>
-            <div className="bubble bubble-user">What are the key specs?</div>
-            <div className="file-row">
-              <span className="file-icon">
-                <FileIcon width={16} height={16} />
-              </span>
-              <span className="file-name">Product_Specs.pdf</span>
-              <span className="badge badge-green">Indexed</span>
-            </div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="app-icon" src={`${basePath}/askit-icon.png`} alt="askit" />
         </section>
 
-        {/* Right column: form */}
+        {/* Right column: sign in */}
         <section className="panel-form">
           <form className="form" onSubmit={handleSubmit} noValidate>
             <div className="form-head">
-              <h2>Welcome back</h2>
-              <p>Sign in to continue to askit.</p>
+              <h2>Sign in</h2>
             </div>
-
-            <Field id="name" label="Name" icon={UserIcon}>
-              <input
-                id="name"
-                type="text"
-                autoComplete="name"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </Field>
 
             <Field id="username" label="Username" icon={AtIcon}>
               <input
@@ -120,6 +63,8 @@ export default function LoginPage() {
                 type="text"
                 autoComplete="username"
                 autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="Your username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -156,8 +101,6 @@ export default function LoginPage() {
             <button type="submit" className="submit">
               Sign in <ArrowIcon />
             </button>
-
-            <p className="demo-note">Demo login for local testing only.</p>
           </form>
         </section>
       </div>
