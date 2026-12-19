@@ -4,15 +4,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { checkLogin, getSession, startSession } from "@/lib/demoAuth";
 import { ArrowIcon, AtIcon, EyeIcon, EyeOffIcon, LockIcon } from "@/components/Icons";
+import styles from "./page.module.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const WORKSPACE_PATH = "/workspace/";
 
-function Field({ id, label, icon: Icon, children }) {
+function InputField({ id, label, icon: Icon, children }) {
   return (
     <label className="field" htmlFor={id}>
       <span className="field-label">{label}</span>
-      <span className="field-box">
-        <Icon className="field-icon" />
+      <span className={styles.inputBox}>
+        <Icon className={styles.inputIcon} />
         {children}
       </span>
     </label>
@@ -27,7 +29,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (getSession()) router.replace("/home/");
+    if (getSession()) router.replace(WORKSPACE_PATH);
   }, [router]);
 
   function handleSubmit(e) {
@@ -38,26 +40,22 @@ export default function LoginPage() {
     }
     setError("");
     startSession(username);
-    router.push("/home/");
+    router.push(WORKSPACE_PATH);
   }
 
   return (
-    <main className="login-shell">
-      <div className="window">
-        {/* Left column: app icon */}
-        <section className="panel-brand">
+    <main className={styles.shell}>
+      <div className={styles.window}>
+        <section className={styles.brandPanel}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="app-icon" src={`${basePath}/askit-icon.png`} alt="askit" />
+          <img className={styles.appIcon} src={`${basePath}/askit-icon.png`} alt="askit" />
         </section>
 
-        {/* Right column: sign in */}
-        <section className="panel-form">
-          <form className="form" onSubmit={handleSubmit} noValidate>
-            <div className="form-head">
-              <h2>Sign in</h2>
-            </div>
+        <section className={styles.formPanel}>
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <h1>Sign in</h1>
 
-            <Field id="username" label="Username" icon={AtIcon}>
+            <InputField id="username" label="Username" icon={AtIcon}>
               <input
                 id="username"
                 type="text"
@@ -70,9 +68,9 @@ export default function LoginPage() {
                 onChange={(e) => setUsername(e.target.value)}
                 required
               />
-            </Field>
+            </InputField>
 
-            <Field id="password" label="Password" icon={LockIcon}>
+            <InputField id="password" label="Password" icon={LockIcon}>
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -84,21 +82,21 @@ export default function LoginPage() {
               />
               <button
                 type="button"
-                className="eye"
+                className={`icon-button ${styles.reveal}`}
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
-            </Field>
+            </InputField>
 
             {error && (
-              <p className="error" role="alert">
+              <p className={styles.error} role="alert">
                 {error}
               </p>
             )}
 
-            <button type="submit" className="submit">
+            <button type="submit" className={`btn btn-primary ${styles.submit}`}>
               Sign in <ArrowIcon />
             </button>
           </form>

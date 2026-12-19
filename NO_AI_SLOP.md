@@ -127,8 +127,12 @@ was remembered, "Oops!", "Whoops", "Uh-oh".
 ### Required
 
 - Follow the patterns already in the repo: Next.js App Router, plain JavaScript,
-  plain CSS in `app/globals.css`, icons in `components/Icons.js`, static export
-  (`output: "export"`).
+  design tokens and shared primitives (`.btn`, `.input`, `.field`) in
+  `app/globals.css`, component styles in a CSS module next to the component,
+  icons in `components/Icons.js`, static export (`output: "export"`).
+- Components read and change data only through `useData()` from
+  `lib/data/DataProvider.js`. Never touch `localStorage` or a future API from a
+  component directly. See `docs/ARCHITECTURE.md`.
 - Small, purposeful files. One component per file when it's reused.
 - Accessible markup: real `<button>`, `<label>` and `<form>` elements, `alt` on
   images, `aria-label` on icon-only buttons.

@@ -23,7 +23,7 @@ export default function MobileGate() {
     <div className="mobile-block">
       <Brand height={40} />
       <p>askit isn&apos;t supported on mobile yet. Please open it on a computer.</p>
-      <button type="button" className="button-secondary" onClick={continueAnyway}>
+      <button type="button" className="btn btn-secondary" onClick={continueAnyway}>
         Continue anyway
       </button>
     </div>

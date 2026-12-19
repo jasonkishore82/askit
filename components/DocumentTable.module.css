@@ -1,0 +1,106 @@
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 0 14px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.table td {
+  padding: 10px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table td:first-child {
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+.table td:last-child {
+  border-right: 1px solid var(--border);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.table tbody tr:hover td {
+  background: var(--hover);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.fileIcon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(47, 107, 255, 0.12);
+  color: var(--accent-text);
+}
+
+.fileIcon[data-type="md"],
+.fileIcon[data-type="txt"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.fileIcon[data-type="docx"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.muted {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.numeric {
+  text-align: right;
+}
+
+.table th.numeric {
+  text-align: right;
+}
+
+.actions {
+  width: 1%;
+  text-align: right;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Let the name column take the spare width and truncate long names. */
+.table td:first-child {
+  width: 100%;
+  max-width: 0;
+}
