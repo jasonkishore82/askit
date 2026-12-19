@@ -7,7 +7,7 @@ GitHub Pages when it's done.
 | --- | --- | --- |
 | 0 | Next.js static export, login, NO_AI_SLOP.md, Pages deploy | Done |
 | 1 | App shell, sidebar with projects, local data layer, knowledge base with upload and document table | Done |
-| 2 | Assistant: chat panel beside the knowledge base, Chats page, conversation list, composer | |
+| 2 | Assistant: chat panel beside the knowledge base, Chats page, conversation list, composer | Done |
 | 3 | Settings, not-found page, loading and error states, polish | |
 
 ## Backend wiring order (after the UI)

@@ -1,24 +1,24 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import ChatPanel from "@/components/ChatPanel";
 import DocumentTable from "@/components/DocumentTable";
 import Dropzone from "@/components/Dropzone";
 import EmptyState from "@/components/EmptyState";
 import PageHeader from "@/components/PageHeader";
 import { FileIcon, UploadIcon } from "@/components/Icons";
-import { useActiveProject, useData } from "@/lib/data/DataProvider";
+import { useActiveProject, useData, useProjectDocuments } from "@/lib/data/DataProvider";
+import { useChatSelection } from "@/lib/useChatSelection";
 import styles from "./page.module.css";
 
 export default function KnowledgeBasePage() {
-  const { state, addDocuments, removeDocument } = useData();
+  const { addDocuments, removeDocument } = useData();
   const project = useActiveProject();
   const fileInputRef = useRef(null);
   const [query, setQuery] = useState("");
 
-  const projectDocuments = useMemo(
-    () => state.documents.filter((d) => d.projectId === project.id),
-    [state.documents, project.id]
-  );
+  const projectDocuments = useProjectDocuments(project.id);
+  const chat = useChatSelection(project.id);
 
   const visibleDocuments = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -71,6 +71,16 @@ export default function KnowledgeBasePage() {
           <DocumentTable documents={visibleDocuments} onRemove={removeDocument} />
         )}
       </section>
+
+      <aside className={styles.chat}>
+        <ChatPanel
+          key={project.id}
+          project={project}
+          conversation={chat.active}
+          documentCount={projectDocuments.length}
+          onSelectConversation={chat.select}
+        />
+      </aside>
     </div>
   );
 }
