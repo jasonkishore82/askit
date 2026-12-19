@@ -451,3 +451,8 @@ input {
   width: auto;
   user-select: none;
 }
+
+/* Keep the logo at its own width inside flex columns. */
+.panel-brand .brand-logo {
+  align-self: flex-start;
+}
