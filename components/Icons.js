@@ -90,3 +90,23 @@ export const SendIcon = icon(<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />);
 export const LogOutIcon = icon(<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H4" />);
 
 export const CloseIcon = icon(<path d="M6 6l12 12M18 6L6 18" />);
+
+export const MicIcon = icon(
+  <>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </>
+);
+
+export const SpeakerIcon = icon(<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" />);
+
+export const StopIcon = icon(<rect x="6" y="6" width="12" height="12" rx="2" />);
+
+export const CopyIcon = icon(
+  <>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15V5a1 1 0 0 1 1-1h10" />
+  </>
+);
+
+export const RetryIcon = icon(<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" />);

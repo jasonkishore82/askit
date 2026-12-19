@@ -1,0 +1,103 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 10px 16px;
+  background: var(--field);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-window);
+}
+
+.box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.box textarea {
+  min-height: 28px;
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.box textarea::placeholder {
+  color: var(--text-3);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tools {
+  display: flex;
+  gap: 6px;
+}
+
+.tool {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tool:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.tool[aria-pressed="true"] {
+  color: var(--accent-text);
+  border-color: var(--accent);
+  background: rgba(47, 107, 255, 0.1);
+}
+
+.send {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.send:disabled {
+  background: var(--selected);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+.hint,
+.error {
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.error {
+  color: var(--danger);
+}

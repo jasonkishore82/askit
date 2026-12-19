@@ -16,24 +16,40 @@ import {
   SettingsIcon,
   TrashIcon,
 } from "@/components/Icons";
-import { useData } from "@/lib/data/DataProvider";
+import { useData, useProjectConversations } from "@/lib/data/DataProvider";
 import { endSession } from "@/lib/demoAuth";
 import styles from "./Sidebar.module.css";
 
+const CHAT_PATH = "/workspace/";
 const WORKSPACE_LINKS = [
-  { href: "/workspace/", label: "Knowledge base", icon: BookIcon },
-  { href: "/workspace/chats/", label: "Chats", icon: ChatIcon },
+  { href: CHAT_PATH, label: "Chat", icon: ChatIcon },
+  { href: "/workspace/knowledge/", label: "Knowledge base", icon: BookIcon },
 ];
 
 export default function Sidebar({ username }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { state, createProject, renameProject, deleteProject, setActiveProject } = useData();
+  const {
+    state,
+    createProject,
+    renameProject,
+    deleteProject,
+    setActiveProject,
+    setActiveConversation,
+    deleteConversation,
+  } = useData();
+  const recentChats = useProjectConversations(state.activeProjectId);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [deletingChat, setDeletingChat] = useState(null);
 
   const documentCount = (projectId) => state.documents.filter((d) => d.projectId === projectId).length;
+
+  function openChat(conversationId) {
+    setActiveConversation(conversationId);
+    if (pathname !== CHAT_PATH) router.push(CHAT_PATH);
+  }
 
   function logOut() {
     endSession();
@@ -45,6 +61,11 @@ export default function Sidebar({ username }) {
       <div className={styles.brand}>
         <Brand height={28} />
       </div>
+
+      <button type="button" className={`btn btn-secondary ${styles.newChat}`} onClick={() => openChat(null)}>
+        <PlusIcon width={16} height={16} />
+        New chat
+      </button>
 
       <nav className={styles.nav} aria-label="Workspace">
         <p className={styles.groupLabel}>Workspace</p>
@@ -106,6 +127,38 @@ export default function Sidebar({ username }) {
         </ul>
       </div>
 
+      <div className={styles.nav}>
+        <p className={styles.groupLabel}>Recent chats</p>
+        {recentChats.length === 0 ? (
+          <p className={styles.emptyNote}>No chats in this project yet.</p>
+        ) : (
+          <ul className={styles.projectList}>
+            {recentChats.map((chat) => (
+              <li key={chat.id} className={styles.projectRow}>
+                <button
+                  type="button"
+                  className={styles.projectButton}
+                  aria-current={pathname === CHAT_PATH && chat.id === state.activeConversationId ? "true" : undefined}
+                  onClick={() => openChat(chat.id)}
+                >
+                  <span className={styles.projectName}>{chat.title || "Untitled chat"}</span>
+                </button>
+                <span className={styles.projectActions}>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    onClick={() => setDeletingChat(chat)}
+                    aria-label={`Delete ${chat.title || "untitled chat"}`}
+                  >
+                    <TrashIcon width={15} height={15} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <div className={styles.footer}>
         <Link
           href="/workspace/settings/"
@@ -148,6 +201,14 @@ export default function Sidebar({ username }) {
         confirmLabel="Delete project"
         onConfirm={() => deleteProject(deleting.id)}
         onClose={() => setDeleting(null)}
+      />
+      <ConfirmDialog
+        open={deletingChat !== null}
+        title="Delete chat?"
+        message={`"${deletingChat?.title || "Untitled chat"}" will be deleted from this device.`}
+        confirmLabel="Delete chat"
+        onConfirm={() => deleteConversation(deletingChat.id)}
+        onClose={() => setDeletingChat(null)}
       />
     </aside>
   );

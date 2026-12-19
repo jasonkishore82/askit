@@ -30,12 +30,15 @@ so replace them with real authentication before deploying anywhere.
 | Page | Path |
 | --- | --- |
 | Sign in | `/` |
-| Knowledge base and assistant | `/workspace/` |
-| Chats | `/workspace/chats/` |
+| Chat | `/workspace/` |
+| Knowledge base | `/workspace/knowledge/` |
 | Settings | `/workspace/settings/` |
 
-The UI runs without a backend: projects, documents and chats are stored in the
-browser. See `docs/ARCHITECTURE.md` for the data layer and `docs/PHASES.md`
+The app runs without a backend: projects, documents and chats are stored in the
+browser. Chat answers come from OpenRouter, called from the browser with the
+API key entered in Settings (or `NEXT_PUBLIC_OPENROUTER_API_KEY` at build time).
+Answers can be read aloud with Pocket TTS, which runs in the browser
+(`public/tts/`, copied from the Zpeak repo; model weights by Kyutai, CC BY 4.0). See `docs/ARCHITECTURE.md` for the data layer and `docs/PHASES.md`
 for the backend wiring order.
 
 ## Environment

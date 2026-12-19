@@ -9,6 +9,7 @@ GitHub Pages when it's done.
 | 1 | App shell, sidebar with projects, local data layer, knowledge base with upload and document table | Done |
 | 2 | Assistant: chat panel beside the knowledge base, Chats page, conversation list, composer | Done |
 | 3 | Settings, not-found page, error state, favicon, touch and narrow-screen polish | Done |
+| 4 | Chat as the main screen (centred conversation, recent chats in the sidebar), OpenRouter answers, Pocket TTS read aloud, spoken questions | Done |
 
 ## Backend wiring order (after the UI)
 
@@ -17,6 +18,6 @@ GitHub Pages when it's done.
    repository in `lib/data/`).
 3. **Indexing**: parse, chunk and embed documents through OpenRouter embeddings;
    drive the status pills from real progress.
-4. **Retrieval and chat**: query embeddings, send context to the OpenRouter chat
-   model, stream answers with citations into the chat panel.
+4. **Retrieval**: query embeddings and add the matching chunks, with citations,
+   to the OpenRouter chat request that already streams answers.
 5. **Settings**: persist model choices and retrieval settings per account.

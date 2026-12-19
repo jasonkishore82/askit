@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { EyeIcon, EyeOffIcon } from "@/components/Icons";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import PageHeader from "@/components/PageHeader";
+import { DEFAULT_CHAT_MODEL, POCKET_VOICES } from "@/lib/data/constants";
 import { useData } from "@/lib/data/DataProvider";
+import { speak, unlockAudio } from "@/lib/pocketTts";
 import styles from "./page.module.css";
 
 const RETRIEVAL_LIMITS = {
@@ -64,6 +67,8 @@ export default function SettingsPage() {
   const [form, setForm] = useState(state.settings);
   const [saved, setSaved] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [showKey, setShowKey] = useState(false);
+  const [sampleStatus, setSampleStatus] = useState("");
 
   useEffect(() => {
     setForm(state.settings);
@@ -82,6 +87,8 @@ export default function SettingsPage() {
     e.preventDefault();
     if (hasErrors) return;
     updateSettings({
+      apiKey: form.apiKey.trim(),
+      voice: form.voice,
       chatModel: form.chatModel.trim(),
       embeddingModel: form.embeddingModel.trim(),
       chunkSize: Number(form.chunkSize),
@@ -91,25 +98,61 @@ export default function SettingsPage() {
     setSaved(true);
   }
 
+  async function playSample() {
+    unlockAudio();
+    setSampleStatus("Preparing the voice. The first time, the model downloads (about 200 MB).");
+    try {
+      await speak("This is how answers will sound when they're read aloud.", form.voice);
+      setSampleStatus("");
+    } catch (error) {
+      setSampleStatus(`The voice couldn't play: ${error.message}`);
+    }
+  }
+
   return (
     <div className={styles.page}>
       <PageHeader title="Settings" />
 
       <form onSubmit={handleSubmit} className={styles.form}>
         <Section
-          title="Models"
-          description="OpenRouter model IDs. They're used once the backend is connected."
+          title="Answers"
+          description="askit sends questions to OpenRouter from this browser. The key is stored only in this browser."
         >
+          <label className="field" htmlFor="apiKey">
+            <span className="field-label">OpenRouter API key</span>
+            <span className={styles.keyRow}>
+              <input
+                id="apiKey"
+                type={showKey ? "text" : "password"}
+                className="input"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="sk-or-..."
+                value={form.apiKey}
+                onChange={(e) => setField("apiKey", e.target.value)}
+              />
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setShowKey((v) => !v)}
+                aria-label={showKey ? "Hide key" : "Show key"}
+              >
+                {showKey ? <EyeOffIcon /> : <EyeIcon />}
+              </button>
+            </span>
+            <span className="field-hint">Anyone who uses this browser can see it. Create keys at openrouter.ai/keys.</span>
+          </label>
           <label className="field" htmlFor="chatModel">
             <span className="field-label">Chat model</span>
             <input
               id="chatModel"
               className="input"
-              placeholder="provider/model-name"
+              placeholder={DEFAULT_CHAT_MODEL}
               spellCheck={false}
               value={form.chatModel}
               onChange={(e) => setField("chatModel", e.target.value)}
             />
+            <span className="field-hint">An OpenRouter model ID. Empty uses {DEFAULT_CHAT_MODEL}, which picks one for you.</span>
           </label>
           <label className="field" htmlFor="embeddingModel">
             <span className="field-label">Embedding model</span>
@@ -121,6 +164,36 @@ export default function SettingsPage() {
               value={form.embeddingModel}
               onChange={(e) => setField("embeddingModel", e.target.value)}
             />
+            <span className="field-hint">Used once document search is connected.</span>
+          </label>
+        </Section>
+
+        <Section
+          title="Voice"
+          description="Answers are read aloud with Pocket TTS, which runs in this browser. The model downloads once, about 200 MB."
+        >
+          <label className="field" htmlFor="voice">
+            <span className="field-label">Voice</span>
+            <span className={styles.keyRow}>
+              <select
+                id="voice"
+                className="input"
+                value={form.voice}
+                onChange={(e) => setField("voice", e.target.value)}
+              >
+                {POCKET_VOICES.map((voice) => (
+                  <option key={voice} value={voice}>
+                    {voice.charAt(0).toUpperCase() + voice.slice(1)}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className="btn btn-secondary" onClick={playSample}>
+                Play sample
+              </button>
+            </span>
+            <span className="field-hint" role="status">
+              {sampleStatus || "Turn on Voice replies in the chat to hear every answer."}
+            </span>
           </label>
         </Section>
 

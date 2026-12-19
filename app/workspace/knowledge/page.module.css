@@ -1,15 +1,10 @@
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--chat-width);
   height: 100%;
 }
 
-.chat {
-  min-height: 0;
-  border-left: 1px solid var(--border);
-}
-
 .content {
+  height: 100%;
+  max-width: 1080px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -46,16 +41,6 @@
 .search {
   width: 220px;
   height: 36px;
-}
-
-@media (max-width: 1100px) {
-  .page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .chat {
-    display: none;
-  }
 }
 
 @media (max-width: 820px) {

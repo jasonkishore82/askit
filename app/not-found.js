@@ -9,7 +9,7 @@ export default function NotFound() {
       <h1>Page not found</h1>
       <p>This address doesn&apos;t match any page in askit.</p>
       <Link href="/workspace/" className="btn btn-primary">
-        Go to the knowledge base
+        Go to askit
       </Link>
     </main>
   );

@@ -170,3 +170,19 @@
     overflow-y: auto;
   }
 }
+
+.newChat {
+  justify-content: flex-start;
+  margin: 0 2px;
+}
+
+.projectButton[aria-current="true"] {
+  color: var(--text);
+  background: var(--selected);
+}
+
+.emptyNote {
+  padding: 2px 10px;
+  font-size: 13px;
+  color: var(--text-3);
+}
