@@ -2,27 +2,10 @@
 
 import { forwardRef, useState } from "react";
 import { UploadIcon } from "@/components/Icons";
-import { ACCEPTED_EXTENSIONS, MAX_FILE_BYTES } from "@/lib/data/constants";
-import { fileExtension, formatBytes } from "@/lib/format";
+import { MAX_FILE_BYTES } from "@/lib/data/constants";
+import { ACCEPT_ATTRIBUTE, TYPES_LABEL, splitFiles } from "@/lib/acceptedFiles";
+import { formatBytes } from "@/lib/format";
 import styles from "./Dropzone.module.css";
-
-const ACCEPT_ATTRIBUTE = ACCEPTED_EXTENSIONS.map((ext) => `.${ext}`).join(",");
-const TYPES_LABEL = ACCEPTED_EXTENSIONS.map((ext) => ext.toUpperCase()).join(", ");
-
-function splitFiles(fileList) {
-  const accepted = [];
-  const rejected = [];
-  for (const file of fileList) {
-    if (!ACCEPTED_EXTENSIONS.includes(fileExtension(file.name))) {
-      rejected.push(`${file.name} isn't a supported file type.`);
-    } else if (file.size > MAX_FILE_BYTES) {
-      rejected.push(`${file.name} is larger than ${formatBytes(MAX_FILE_BYTES)}.`);
-    } else {
-      accepted.push(file);
-    }
-  }
-  return { accepted, rejected };
-}
 
 // The ref points at the hidden file input so a page header button can open it.
 const Dropzone = forwardRef(function Dropzone({ onFiles }, inputRef) {

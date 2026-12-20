@@ -21,9 +21,10 @@ import { endSession } from "@/lib/demoAuth";
 import styles from "./Sidebar.module.css";
 
 const CHAT_PATH = "/workspace/";
+const KNOWLEDGE_PATH = "/workspace/knowledge/";
 const WORKSPACE_LINKS = [
   { href: CHAT_PATH, label: "Chat", icon: ChatIcon },
-  { href: "/workspace/knowledge/", label: "Knowledge base", icon: BookIcon },
+  { href: KNOWLEDGE_PATH, label: "Knowledge base", icon: BookIcon },
 ];
 
 export default function Sidebar({ username }) {
@@ -49,6 +50,12 @@ export default function Sidebar({ username }) {
   function openChat(conversationId) {
     setActiveConversation(conversationId);
     if (pathname !== CHAT_PATH) router.push(CHAT_PATH);
+  }
+
+  // A new project starts empty, so it opens in the knowledge base where its folder appears.
+  function createProjectAndOpen(name) {
+    createProject(name);
+    if (pathname !== KNOWLEDGE_PATH) router.push(KNOWLEDGE_PATH);
   }
 
   function logOut() {
@@ -183,7 +190,7 @@ export default function Sidebar({ username }) {
         open={creating}
         title="New project"
         submitLabel="Create project"
-        onSubmit={createProject}
+        onSubmit={createProjectAndOpen}
         onClose={() => setCreating(false)}
       />
       <ProjectDialog

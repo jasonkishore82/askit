@@ -1,21 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import AttachmentPrompt, { ATTACHMENT_STATUS } from "@/components/AttachmentPrompt";
 import Composer from "@/components/Composer";
 import Markdown from "@/components/Markdown";
 import { CopyIcon, RetryIcon, SpeakerIcon, StopIcon } from "@/components/Icons";
-import { DEFAULT_CHAT_MODEL } from "@/lib/data/constants";
+import { ALL_FOLDERS, DEFAULT_CHAT_MODEL } from "@/lib/data/constants";
 import { buildMessage } from "@/lib/data/state";
 import { useActiveConversation, useData } from "@/lib/data/DataProvider";
 import { streamChat } from "@/lib/openrouter";
 import { onTtsEvent, speak, stopSpeaking, unlockAudio } from "@/lib/pocketTts";
 import styles from "./Conversation.module.css";
 
-const ENV_API_KEY = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY || "";
-const SYSTEM_PROMPT =
-  "You are the assistant inside askit, an app for asking questions about documents. " +
-  "The person's documents can't be searched yet, so answer from general knowledge and say so " +
-  "when a question needs their documents. Be clear and brief.";
+const MAX_LISTED_UNREADABLE = 20;
 const NO_KEY_NOTICE = "Add your OpenRouter API key in Settings to get answers.";
 
 function toApiMessages(messages) {
@@ -24,22 +22,72 @@ function toApiMessages(messages) {
     .map((m) => ({ role: m.role, content: m.text }));
 }
 
+function buildSystemPrompt(scopeLabel, { documents, readableCount, passages }) {
+  const parts = [
+    "You are the assistant inside askit, an app for asking questions about documents. Be clear and brief.",
+    `The person is asking about ${scopeLabel}.`,
+  ];
+  if (documents.length === 0) {
+    parts.push("It has no documents yet, so answer from general knowledge and say that no documents were used.");
+    return parts.join("\n\n");
+  }
+  if (passages.length > 0) {
+    parts.push(
+      "Answer from the document passages below when they cover the question, and name the document you used. " +
+        "If they don't cover it, say so, then answer from general knowledge."
+    );
+  } else if (readableCount > 0) {
+    parts.push("No passage in its readable documents matched the question. Say so, then answer from general knowledge.");
+  }
+  const unreadable = documents.filter((d) => !d.hasText).map((d) => d.name);
+  if (unreadable.length > 0) {
+    parts.push(
+      `These documents can't be read yet, because PDF and DOCX files need the backend: ${unreadable
+        .slice(0, MAX_LISTED_UNREADABLE)
+        .join(", ")}. If the question needs them, say so.`
+    );
+  }
+  parts.push(...passages.map((passage) => `--- From ${passage.name} ---\n${passage.text}`));
+  return parts.join("\n\n");
+}
+
 function percent(loaded, total) {
   return Math.min(100, Math.round((loaded / total) * 100));
 }
 
 export default function Conversation({ project }) {
-  const { state, createConversation, addMessage, updateMessage, removeMessagesFrom, updateSettings } = useData();
+  const {
+    state,
+    createConversation,
+    addMessage,
+    updateMessage,
+    removeMessagesFrom,
+    updateSettings,
+    setConversationScope,
+    addDocuments,
+    findPassages,
+  } = useData();
   const conversation = useActiveConversation(project.id);
   const { settings } = state;
-  const apiKey = settings.apiKey || ENV_API_KEY;
+  const apiKey = settings.apiKey;
   const model = settings.chatModel || DEFAULT_CHAT_MODEL;
 
   const [streaming, setStreaming] = useState(null); // { messageId, controller }
   const [speakingId, setSpeakingId] = useState(null);
   const [voiceStatus, setVoiceStatus] = useState("");
   const [copiedId, setCopiedId] = useState(null);
+  const [draftScope, setDraftScope] = useState(project.id);
   const scrollRef = useRef(null);
+  // Files attached in chat wait here, in memory, until the person says where they go.
+  const pendingFilesRef = useRef(new Map());
+
+  const chosenScope = conversation ? (conversation.scope ?? conversation.projectId) : draftScope;
+  const scopeProject = state.projects.find((p) => p.id === chosenScope);
+  const scope = scopeProject ? scopeProject.id : ALL_FOLDERS;
+  const scopeOptions = [
+    { value: ALL_FOLDERS, label: "All folders" },
+    ...state.projects.map((p) => ({ value: p.id, label: p.name })),
+  ];
 
   const messages = conversation?.messages ?? [];
   const lastMessage = messages[messages.length - 1];
@@ -97,11 +145,18 @@ export default function Conversation({ project }) {
 
     let finalText = "";
     try {
+      const context = await findPassages(scope, text);
+      const sources = [...new Set(context.passages.map((passage) => passage.name))];
+      if (sources.length > 0) updateMessage(target.id, reply.id, { sources });
+      const scopeLabel = scopeProject ? `the folder "${scopeProject.name}"` : "all of their folders";
       finalText = await streamChat({
         apiKey,
         model,
         signal: controller.signal,
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...toApiMessages([...history, userMessage])],
+        messages: [
+          { role: "system", content: buildSystemPrompt(scopeLabel, context) },
+          ...toApiMessages([...history, userMessage]),
+        ],
         onText: (partial) => {
           finalText = partial;
           updateMessage(target.id, reply.id, { text: partial });
@@ -124,8 +179,41 @@ export default function Conversation({ project }) {
 
   function send(text) {
     unlockAudio();
-    const target = conversation ?? createConversation(project.id);
+    const target = conversation ?? createConversation(project.id, scope);
     ask(target, conversation?.messages ?? [], text);
+  }
+
+  function changeScope(nextScope) {
+    if (conversation) setConversationScope(conversation.id, nextScope);
+    else setDraftScope(nextScope);
+  }
+
+  function attach(files, rejected) {
+    if (files.length === 0 && rejected.length === 0) return;
+    const target = conversation ?? createConversation(project.id, scope);
+    if (files.length > 0) {
+      const prompt = buildMessage("attachment", "", {
+        files: files.map((file) => ({ name: file.name, size: file.size })),
+        status: ATTACHMENT_STATUS.PENDING,
+        suggestedProjectId: scopeProject?.id ?? project.id,
+      });
+      pendingFilesRef.current.set(prompt.id, files);
+      addMessage(target.id, prompt);
+    }
+    if (rejected.length > 0) addMessage(target.id, buildMessage("notice", rejected.join(" ")));
+  }
+
+  function addAttachment(message, projectId) {
+    const files = pendingFilesRef.current.get(message.id);
+    if (!files) return;
+    addDocuments(projectId, files);
+    pendingFilesRef.current.delete(message.id);
+    updateMessage(conversation.id, message.id, { status: ATTACHMENT_STATUS.ADDED, addedToProjectId: projectId });
+  }
+
+  function skipAttachment(message) {
+    pendingFilesRef.current.delete(message.id);
+    updateMessage(conversation.id, message.id, { status: ATTACHMENT_STATUS.SKIPPED });
   }
 
   function retry(assistantMessage) {
@@ -143,11 +231,27 @@ export default function Conversation({ project }) {
     setTimeout(() => setCopiedId((current) => (current === message.id ? null : current)), 1500);
   }
 
+  const keySetup = !apiKey && (
+    <div className={styles.keySetup}>
+      <div>
+        <p className={styles.keyTitle}>Add your OpenRouter API key to get answers</p>
+        <p className={styles.keyText}>The key is kept only in this browser and is never saved with the site.</p>
+      </div>
+      <Link href="/workspace/settings/" className="btn btn-primary">
+        Open settings
+      </Link>
+    </div>
+  );
+
   const composer = (
     <Composer
       busy={streaming !== null}
       voiceReplies={settings.voiceReplies}
       onToggleVoiceReplies={() => updateSettings({ voiceReplies: !settings.voiceReplies })}
+      scope={scope}
+      scopeOptions={scopeOptions}
+      onScopeChange={changeScope}
+      onAttach={attach}
       onSend={send}
       onStop={() => streaming?.controller.abort()}
       status={voiceStatus}
@@ -158,12 +262,11 @@ export default function Conversation({ project }) {
     return (
       <div className={styles.start}>
         <div className={styles.startInner}>
-          <h1>Ask about {project.name}</h1>
+          <h1>Ask about {scopeProject ? scopeProject.name : "all folders"}</h1>
           <p className={styles.startHint}>
-            {apiKey
-              ? "Answers come from OpenRouter. Searching your documents comes next."
-              : "Add your OpenRouter API key in Settings to get answers."}
+            Answers use the TXT and MD files in the folder you pick. PDF and DOCX files need the backend.
           </p>
+          {keySetup}
           {composer}
         </div>
       </div>
@@ -180,6 +283,18 @@ export default function Conversation({ project }) {
                 <div key={message.id} className={styles.user}>
                   <p>{message.text}</p>
                 </div>
+              );
+            }
+            if (message.role === "attachment") {
+              return (
+                <AttachmentPrompt
+                  key={message.id}
+                  message={message}
+                  projects={state.projects}
+                  filesAvailable={pendingFilesRef.current.has(message.id)}
+                  onAdd={(projectId) => addAttachment(message, projectId)}
+                  onSkip={() => skipAttachment(message)}
+                />
               );
             }
             if (message.role === "notice") {
@@ -199,6 +314,7 @@ export default function Conversation({ project }) {
                   </p>
                 )}
                 {message.stopped && <p className={styles.muted}>Stopped</p>}
+                {message.sources && <p className={styles.sources}>From {message.sources.join(", ")}</p>}
                 {!message.pending && (
                   <div className={styles.actions}>
                     {message.text && (
@@ -231,7 +347,10 @@ export default function Conversation({ project }) {
         </div>
       </div>
       <div className={styles.dock}>
-        <div className={styles.column}>{composer}</div>
+        <div className={styles.column}>
+          {keySetup}
+          {composer}
+        </div>
       </div>
     </div>
   );

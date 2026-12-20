@@ -83,6 +83,16 @@ a:focus-visible {
   gap: 8px;
 }
 
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Buttons */
 .btn {
   height: var(--control-height);
@@ -95,6 +105,7 @@ a:focus-visible {
   border-radius: var(--radius-control);
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }

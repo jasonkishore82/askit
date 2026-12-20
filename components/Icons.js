@@ -110,3 +110,7 @@ export const CopyIcon = icon(
 );
 
 export const RetryIcon = icon(<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" />);
+
+export const PaperclipIcon = icon(
+  <path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9" />
+);

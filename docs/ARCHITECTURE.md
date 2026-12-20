@@ -32,6 +32,7 @@ can't pre-render routes for projects that only exist at runtime.
 | `constants.js` | Statuses, accepted file types, size limit, default settings |
 | `state.js` | Pure functions: `(state, input) => nextState` for every change |
 | `localStore.js` | Loads and saves state in `localStorage` (`askit.state`, versioned) |
+| `documentText.js` | Keeps the text of TXT and MD documents in IndexedDB (`askit.documents`); too big for `localStorage` |
 | `DataProvider.js` | React context; the only API components use (`useData()`, `useActiveProject()`) |
 
 ### State shape
@@ -42,10 +43,11 @@ can't pre-render routes for projects that only exist at runtime.
   projects: [{ id, name, createdAt }],
   activeProjectId,
   activeConversationId,
-  documents: [{ id, projectId, name, size, addedAt, status }],
-  conversations: [{ id, projectId, title, createdAt, updatedAt,
-                   messages: [{ id, role: "user" | "assistant" | "notice", text, createdAt,
-                                pending?, error?, stopped?, model? }] }],
+  documents: [{ id, projectId, name, size, addedAt, status, hasText }],
+  conversations: [{ id, projectId, scope /* project id or "all" */, title, createdAt, updatedAt,
+                   messages: [{ id, role: "user" | "assistant" | "notice" | "attachment", text, createdAt,
+                                pending?, error?, stopped?, model?, sources?,
+                                files?, status?, suggestedProjectId?, addedToProjectId? }] }],
   settings: { apiKey, chatModel, embeddingModel, chunkSize, chunkOverlap, topK,
               voice, voiceReplies },
 }
@@ -81,3 +83,16 @@ before the app is shared.
 `lib/demoAuth.js` is a hardcoded demo login stored in `sessionStorage`. It's
 for local testing only and is replaced first when the backend work starts
 (see `docs/PHASES.md`).
+
+## Folders and chat scope
+
+- The knowledge base shows each project as a `Folder` (`components/Folder.js`, from
+  React Bits, kept as published) through `components/ProjectFolders.js`. A newly
+  created project's folder plays its entrance once (`newProjectId` in `DataProvider`).
+- Each chat has a scope: one project or all of them, picked next to the chat input.
+  `findPassages(scope, question)` in `DataProvider` loads the readable documents in
+  scope and `lib/retrieval.js` picks what goes in the prompt: everything for short
+  folders, otherwise the chunks (Settings chunk size, overlap, top K) that share the
+  most words with the question. The backend's embeddings replace this later.
+- Files attached in chat are held in memory and only added to a project after the
+  person picks one and confirms on the attachment card.

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MicIcon, SendIcon, SpeakerIcon, StopIcon } from "@/components/Icons";
+import { FolderIcon, MicIcon, PaperclipIcon, SendIcon, SpeakerIcon, StopIcon } from "@/components/Icons";
+import { ACCEPT_ATTRIBUTE, splitFiles } from "@/lib/acceptedFiles";
 import { listen, speechInputSupported } from "@/lib/speechInput";
 import styles from "./Composer.module.css";
 
@@ -13,12 +14,24 @@ const MIC_ERRORS = {
   "audio-capture": "No microphone was found.",
 };
 
-export default function Composer({ busy, voiceReplies, onToggleVoiceReplies, onSend, onStop, status }) {
+export default function Composer({
+  busy,
+  voiceReplies,
+  onToggleVoiceReplies,
+  scope,
+  scopeOptions,
+  onScopeChange,
+  onAttach,
+  onSend,
+  onStop,
+  status,
+}) {
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState("");
   const [canListen, setCanListen] = useState(false);
   const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
   const stopListeningRef = useRef(null);
 
   useEffect(() => {
@@ -87,6 +100,37 @@ export default function Composer({ busy, voiceReplies, onToggleVoiceReplies, onS
         />
         <div className={styles.toolbar}>
           <div className={styles.tools}>
+            <button
+              type="button"
+              className={styles.tool}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Attach files"
+            >
+              <PaperclipIcon width={16} height={16} />
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept={ACCEPT_ATTRIBUTE}
+              hidden
+              onChange={(e) => {
+                const { accepted, rejected } = splitFiles(Array.from(e.target.files));
+                onAttach(accepted, rejected);
+                e.target.value = "";
+              }}
+            />
+            <label className={styles.scope}>
+              <FolderIcon width={16} height={16} aria-hidden="true" />
+              <span className="visually-hidden">Folder to ask about</span>
+              <select value={scope} onChange={(e) => onScopeChange(e.target.value)}>
+                {scopeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             {canListen && (
               <button
                 type="button"

@@ -10,6 +10,7 @@ GitHub Pages when it's done.
 | 2 | Assistant: chat panel beside the knowledge base, Chats page, conversation list, composer | Done |
 | 3 | Settings, not-found page, error state, favicon, touch and narrow-screen polish | Done |
 | 4 | Chat as the main screen (centred conversation, recent chats in the sidebar), OpenRouter answers, Pocket TTS read aloud, spoken questions | Done |
+| 5 | Projects as folders in the knowledge base, folder picker in chat (one folder or all), answers from the folder's TXT and MD files, attach in chat with an ask before adding to a folder, Settings as the first step when no API key is set | Done |
 
 ## Backend wiring order (after the UI)
 
